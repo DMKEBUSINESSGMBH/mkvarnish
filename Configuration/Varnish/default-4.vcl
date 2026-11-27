@@ -17,6 +17,10 @@ acl purge {
     "127.0.0.1";
 }
 
+acl solr_indexer {
+    "127.0.0.1";
+}
+
 sub vcl_fini {
     return (ok);
 }
@@ -204,6 +208,13 @@ sub vcl_recv {
             ban("req.url == " + req.url);
         }
         return (pass);
+    }
+
+    if (req.http.X-Tx-Solr-Iq) {
+        if (client.ip ~ solr_indexer) {
+            return (pass);
+        }
+        unset req.http.X-Tx-Solr-Iq;
     }
 
     ### if varnish is only in front of cacheable domains
